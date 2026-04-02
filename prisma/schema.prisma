@@ -13,12 +13,47 @@ datasource db {
   provider = "postgresql"
 }
 
+enum LanguageName {
+  ENGLISH
+  FRENCH
+  ARABIC
+}
 
 model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
-  posts Post[]
+  id                   Int                  @id @default(autoincrement())
+  email                String               @unique
+  fullName             String
+  passwordHash         String
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+  posts                Post[]
+  profile              UserProfile?
+  notificationSettings NotificationSettings?
+}
+
+model UserProfile {
+  id           Int          @id @default(autoincrement())
+  userId       Int          @unique
+  location     String?
+  keywords     String[]     @default([])
+  languageName LanguageName @default(ENGLISH)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model NotificationSettings {
+  id                    Int      @id @default(autoincrement())
+  userId                Int      @unique
+  newDealAlerts         Boolean  @default(false)
+  expiringDeals         Boolean  @default(false)
+  cashbackUpdates       Boolean  @default(false)
+  subscriptionReminders Boolean  @default(false)
+  promotionalOffers     Boolean  @default(false)
+  weeklyDigest          Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Post {

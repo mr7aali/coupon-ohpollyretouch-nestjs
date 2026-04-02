@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../generated/prisma/client.js';
 
@@ -24,9 +24,9 @@ export class PrismaService
   async onModuleInit() {
     try {
       await this.$connect();
-      console.log('✅ Prisma connected to database');
+      console.log('Prisma connected to database');
     } catch (err) {
-      console.error('❌ Prisma connection failed', err);
+      console.error('Prisma connection failed', err);
       throw err;
     }
   }

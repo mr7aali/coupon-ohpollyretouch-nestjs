@@ -8,9 +8,9 @@ import {
   ExecutionContext,
   CallHandler,
   HttpStatus,
-} from "@nestjs/common";
-import { Observable } from "rxjs";
-import { map } from "rxjs/operators";
+} from '@nestjs/common';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class ResponseInterceptor implements NestInterceptor {
@@ -39,11 +39,11 @@ export class ResponseInterceptor implements NestInterceptor {
   private getSuccessMessage(statusCode: number): string {
     switch (statusCode) {
       case 201:
-        return "Created successfully";
+        return 'Created successfully';
       case 200:
-        return "Success";
+        return 'Success';
       default:
-        return "Request successful";
+        return 'Request successful';
     }
   }
 }

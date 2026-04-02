@@ -1,16 +1,16 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import {
-  ExceptionFilter,
-  Catch,
   ArgumentsHost,
+  Catch,
+  ExceptionFilter,
   HttpException,
   HttpStatus,
   Logger,
-} from "@nestjs/common";
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
-import { Request, Response } from "express";
+} from '@nestjs/common';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+import type { Request, Response } from 'express';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -22,84 +22,67 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const request = ctx.getRequest<Request>();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
-    let message = "Internal server error";
+    let message = 'Internal server error';
     let messages: string[] | null = null;
 
-    // ================= PRISMA ERRORS =================
     if (exception instanceof PrismaClientKnownRequestError) {
-      if (exception.code === "P2002") {
+      if (exception.code === 'P2002') {
         status = HttpStatus.CONFLICT;
 
         const fields =
           (exception.meta as any)?.driverAdapterError?.cause?.constraint
             ?.fields ?? [];
 
-        message = "Duplicate value";
+        message = 'Duplicate value';
         messages = fields.map((field: string) => `${field} already exists`);
-      } else if (exception.code === "P2003") {
+      } else if (exception.code === 'P2003') {
         status = HttpStatus.BAD_REQUEST;
 
         const constraint = (exception.meta as any)?.driverAdapterError?.cause
           ?.constraint?.index;
 
-        let fields = "reference";
+        let fieldName = 'reference';
 
         if (constraint) {
-          // Order_customerId_fkey → customerId
-          fields = constraint
-            .replace(/^.*?_/, "") // remove table prefix
-            .replace(/_fkey$/, ""); // remove suffix
+          fieldName = constraint.replace(/^.*?_/, '').replace(/_fkey$/, '');
         }
 
-        message = "Invalid reference";
-        messages = [`${fields} does not exist or is invalid`];
+        message = 'Invalid reference';
+        messages = [`${fieldName} does not exist or is invalid`];
       }
-    }
-
-    // ================= HTTP EXCEPTIONS =================
-    else if (exception instanceof HttpException) {
+    } else if (exception instanceof HttpException) {
       status = exception.getStatus();
       const responseBody = exception.getResponse();
 
-      // String message
-      if (typeof responseBody === "string") {
+      if (typeof responseBody === 'string') {
         message = responseBody;
-      }
+      } else if (typeof responseBody === 'object' && responseBody !== null) {
+        const errorBody = responseBody as { message?: string | string[] };
 
-      // Object message (ValidationPipe, custom exceptions)
-      else if (typeof responseBody === "object" && responseBody !== null) {
-        const res = responseBody as any;
-
-        message = res.message || message;
-
-        if (Array.isArray(res.message)) {
-          message = "Validation failed";
-          messages = res.message;
+        if (Array.isArray(errorBody.message)) {
+          message = 'Validation failed';
+          messages = errorBody.message;
+        } else if (typeof errorBody.message === 'string') {
+          message = errorBody.message;
         }
       }
-    }
-
-    // ================= JS RUNTIME ERRORS =================
-    else if (exception instanceof TypeError) {
+    } else if (exception instanceof TypeError) {
       status = HttpStatus.BAD_REQUEST;
-      message = "Invalid or missing request data";
+      message = 'Invalid or missing request data';
       messages = [exception.message];
     } else if (exception instanceof ReferenceError) {
       status = HttpStatus.INTERNAL_SERVER_ERROR;
-      message = "Server configuration error";
-    }
-
-    // ================= UNKNOWN ERRORS =================
-    else if (exception instanceof Error) {
+      message = 'Server configuration error';
+    } else if (exception instanceof Error) {
       message = exception.message;
     }
 
     this.logger.error(
       `${request.method} ${request.url}`,
-      exception instanceof Error ? exception.stack : "",
+      exception instanceof Error ? exception.stack : undefined,
     );
 
-    const errorResponse = {
+    response.status(status).json({
       success: false,
       statusCode: status,
       message,
@@ -107,14 +90,6 @@ export class AllExceptionsFilter implements ExceptionFilter {
       timestamp: new Date().toISOString(),
       path: request.url,
       method: request.method,
-      hints: exception,
-    };
-
-    this.logger.error(
-      `${request.method} ${request.url}`,
-      exception instanceof Error ? exception.stack : "",
-    );
-
-    response.status(status).json(errorResponse);
+    });
   }
 }
