@@ -1,0 +1,878 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Returns a simple success message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelloSuccessResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Basic API welcome route",
+        "tags": ["App"]
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User account created successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSuccessResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or passwords do not match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "An account with the provided email already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Register a new user account",
+        "tags": ["Auth"]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authentication completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSuccessResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed for the provided payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The provided email or password is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Log in with email and password",
+        "tags": ["Auth"]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "AuthController_getCurrentUser",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current user returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSuccessResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The authenticated user does not exist anymore.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Fetch the currently authenticated user",
+        "tags": ["Auth"]
+      }
+    },
+    "/api/auth/profile": {
+      "patch": {
+        "operationId": "AuthController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSuccessResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed for one or more profile fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The authenticated user does not exist anymore.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update profile fields for the current user",
+        "tags": ["Auth"]
+      }
+    },
+    "/api/auth/notifications": {
+      "patch": {
+        "operationId": "AuthController_updateNotificationSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notification settings updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSuccessResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed for one or more notification fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The authenticated user does not exist anymore.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update notification settings for the current user",
+        "tags": ["Auth"]
+      }
+    },
+    "/api/auth/password": {
+      "patch": {
+        "operationId": "AuthController_updatePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordUpdateSuccessResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, passwords do not match, or the new password is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Current password is wrong or the token is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The authenticated user does not exist anymore.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the password for the current user",
+        "tags": ["Auth"]
+      }
+    }
+  },
+  "info": {
+    "title": "Coupon OhPolly Retouch API",
+    "description": "Authentication, profile, and notification APIs for the Coupon OhPolly Retouch service.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "description": "Paste the access token returned by /api/auth/login."
+      }
+    },
+    "schemas": {
+      "HelloSuccessResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates whether the request completed successfully.",
+            "example": true
+          },
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code returned by the API.",
+            "example": 200
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable success message.",
+            "example": "Success"
+          },
+          "data": {
+            "type": "string",
+            "description": "Simple health-check style response payload.",
+            "example": "Hello World!"
+          }
+        },
+        "required": ["success", "statusCode", "message", "data"]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "description": "Full name used for the new account.",
+            "example": "John Doe",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "description": "Email address for the new account.",
+            "example": "john@example.com",
+            "maxLength": 255
+          },
+          "password": {
+            "type": "string",
+            "description": "Password for the new account.",
+            "example": "StrongPass123",
+            "minLength": 8,
+            "maxLength": 64,
+            "format": "password"
+          },
+          "confirmPassword": {
+            "type": "string",
+            "description": "Password confirmation. Must match password.",
+            "example": "StrongPass123",
+            "minLength": 8,
+            "maxLength": 64,
+            "format": "password"
+          }
+        },
+        "required": ["fullName", "email", "password", "confirmPassword"]
+      },
+      "SupportedLanguageName": {
+        "type": "string",
+        "enum": ["English", "French", "Arabic"],
+        "description": "Preferred language shown in the application."
+      },
+      "UserProfileResponseDto": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "object",
+            "description": "User location or city.",
+            "example": "Dhaka, Bangladesh",
+            "nullable": true
+          },
+          "keywords": {
+            "description": "Saved keywords used for personalization.",
+            "example": ["dress", "discount", "summer"],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "languageName": {
+            "description": "Preferred language shown in the application.",
+            "example": "English",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupportedLanguageName"
+              }
+            ]
+          }
+        },
+        "required": ["keywords", "languageName"]
+      },
+      "NotificationSettingsResponseDto": {
+        "type": "object",
+        "properties": {
+          "newDealAlerts": {
+            "type": "boolean",
+            "description": "Receive alerts for newly available deals.",
+            "example": true
+          },
+          "expiringDeals": {
+            "type": "boolean",
+            "description": "Receive alerts when saved deals are about to expire.",
+            "example": false
+          },
+          "cashbackUpdates": {
+            "type": "boolean",
+            "description": "Receive cashback status updates.",
+            "example": true
+          },
+          "subscriptionReminders": {
+            "type": "boolean",
+            "description": "Receive reminders about subscription renewals.",
+            "example": false
+          },
+          "promotionalOffers": {
+            "type": "boolean",
+            "description": "Receive promotional marketing offers.",
+            "example": true
+          },
+          "weeklyDigest": {
+            "type": "boolean",
+            "description": "Receive a weekly digest of personalized deals.",
+            "example": false
+          }
+        },
+        "required": [
+          "newDealAlerts",
+          "expiringDeals",
+          "cashbackUpdates",
+          "subscriptionReminders",
+          "promotionalOffers",
+          "weeklyDigest"
+        ]
+      },
+      "UserResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Unique user identifier.",
+            "example": 1
+          },
+          "email": {
+            "type": "string",
+            "description": "Unique email address used to log in.",
+            "example": "john@example.com"
+          },
+          "fullName": {
+            "type": "string",
+            "description": "Display name for the account.",
+            "example": "John Doe"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Account creation timestamp in ISO 8601 format.",
+            "example": "2026-04-04T18:30:00.000Z",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Account update timestamp in ISO 8601 format.",
+            "example": "2026-04-04T18:30:00.000Z",
+            "format": "date-time"
+          },
+          "profile": {
+            "description": "Profile settings stored for the user.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserProfileResponseDto"
+              }
+            ]
+          },
+          "notificationSettings": {
+            "description": "Notification preferences for the user.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationSettingsResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "fullName",
+          "createdAt",
+          "updatedAt",
+          "profile",
+          "notificationSettings"
+        ]
+      },
+      "AuthPayloadDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "JWT access token.",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example.token"
+          },
+          "tokenType": {
+            "type": "string",
+            "description": "Token type to use in the Authorization header.",
+            "example": "Bearer"
+          },
+          "expiresIn": {
+            "type": "string",
+            "description": "Configured JWT expiration value.",
+            "example": "7d"
+          },
+          "user": {
+            "description": "Authenticated user details.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserResponseDto"
+              }
+            ]
+          }
+        },
+        "required": ["accessToken", "tokenType", "expiresIn", "user"]
+      },
+      "AuthSuccessResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates whether the request completed successfully.",
+            "example": true
+          },
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code returned by the API.",
+            "example": 200
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable success message.",
+            "example": "Success"
+          },
+          "data": {
+            "description": "Authentication payload returned after register or login.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuthPayloadDto"
+              }
+            ]
+          }
+        },
+        "required": ["success", "statusCode", "message", "data"]
+      },
+      "ApiErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates that the request failed.",
+            "example": false
+          },
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code returned by the API.",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "Primary error message.",
+            "example": "Validation failed"
+          },
+          "messages": {
+            "description": "Detailed validation or domain-level errors.",
+            "example": [
+              "email must be an email",
+              "password must be longer than 8 characters"
+            ],
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "Timestamp when the error was returned.",
+            "example": "2026-04-04T18:30:00.000Z",
+            "format": "date-time"
+          },
+          "path": {
+            "type": "string",
+            "description": "Request path that triggered the error.",
+            "example": "/api/auth/login"
+          },
+          "method": {
+            "type": "string",
+            "description": "HTTP method used for the request.",
+            "example": "POST"
+          }
+        },
+        "required": [
+          "success",
+          "statusCode",
+          "message",
+          "timestamp",
+          "path",
+          "method"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Registered email address.",
+            "example": "john@example.com",
+            "maxLength": 255
+          },
+          "password": {
+            "type": "string",
+            "description": "Account password.",
+            "example": "StrongPass123",
+            "minLength": 8,
+            "maxLength": 64,
+            "format": "password"
+          }
+        },
+        "required": ["email", "password"]
+      },
+      "UserSuccessResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates whether the request completed successfully.",
+            "example": true
+          },
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code returned by the API.",
+            "example": 200
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable success message.",
+            "example": "Success"
+          },
+          "data": {
+            "description": "Current user payload.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserResponseDto"
+              }
+            ]
+          }
+        },
+        "required": ["success", "statusCode", "message", "data"]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string",
+            "description": "User location or city.",
+            "example": "Dhaka, Bangladesh",
+            "maxLength": 120,
+            "nullable": true
+          },
+          "keywords": {
+            "description": "Keywords used to personalize saved coupons and recommendations.",
+            "example": ["dress", "sale", "retouch"],
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "languageName": {
+            "description": "Preferred language for the user experience.",
+            "example": "English",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupportedLanguageName"
+              }
+            ]
+          }
+        }
+      },
+      "UpdateNotificationSettingsDto": {
+        "type": "object",
+        "properties": {
+          "newDealAlerts": {
+            "type": "boolean",
+            "description": "Enable alerts for new deals.",
+            "example": true
+          },
+          "expiringDeals": {
+            "type": "boolean",
+            "description": "Enable alerts for expiring deals.",
+            "example": false
+          },
+          "cashbackUpdates": {
+            "type": "boolean",
+            "description": "Enable cashback update notifications.",
+            "example": true
+          },
+          "subscriptionReminders": {
+            "type": "boolean",
+            "description": "Enable subscription reminder notifications.",
+            "example": false
+          },
+          "promotionalOffers": {
+            "type": "boolean",
+            "description": "Enable promotional marketing notifications.",
+            "example": true
+          },
+          "weeklyDigest": {
+            "type": "boolean",
+            "description": "Enable the weekly digest email or notification.",
+            "example": false
+          }
+        }
+      },
+      "UpdatePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "description": "Current account password.",
+            "example": "OldPass123",
+            "minLength": 8,
+            "maxLength": 64,
+            "format": "password"
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "New account password.",
+            "example": "NewPass123",
+            "minLength": 8,
+            "maxLength": 64,
+            "format": "password"
+          },
+          "confirmNewPassword": {
+            "type": "string",
+            "description": "Confirmation of the new password. Must match newPassword.",
+            "example": "NewPass123",
+            "minLength": 8,
+            "maxLength": 64,
+            "format": "password"
+          }
+        },
+        "required": ["currentPassword", "newPassword", "confirmNewPassword"]
+      },
+      "PasswordUpdateResultDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Confirmation message after a successful password change.",
+            "example": "Password updated successfully"
+          }
+        },
+        "required": ["message"]
+      },
+      "PasswordUpdateSuccessResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates whether the request completed successfully.",
+            "example": true
+          },
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code returned by the API.",
+            "example": 200
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable success message.",
+            "example": "Success"
+          },
+          "data": {
+            "description": "Password update confirmation payload.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PasswordUpdateResultDto"
+              }
+            ]
+          }
+        },
+        "required": ["success", "statusCode", "message", "data"]
+      }
+    }
+  }
+}

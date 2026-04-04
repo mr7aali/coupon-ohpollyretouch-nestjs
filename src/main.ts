@@ -1,5 +1,6 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import bodyParser from 'body-parser';
 import { AppModule } from './app.module.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
@@ -31,10 +32,40 @@ async function bootstrap() {
     }),
   );
 
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Coupon OhPolly Retouch API')
+    .setDescription(
+      'Authentication, profile, and notification APIs for the Coupon OhPolly Retouch service.',
+    )
+    .setVersion('1.0.0')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: 'Paste the access token returned by /api/auth/login.',
+      },
+      'bearer',
+    )
+    .build();
+
+  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+
+  SwaggerModule.setup('api/docs', app, swaggerDocument, {
+    jsonDocumentUrl: 'api/docs-json',
+    swaggerOptions: {
+      persistAuthorization: true,
+      displayRequestDuration: true,
+    },
+  });
+
   const port = process.env.PORT ?? 3000;
+  const baseUrl = `http://localhost:${port}`;
 
   await app.listen(port, '0.0.0.0');
-  console.log(`Application is running on: http://localhost:${port}/api`);
+  console.log(`Application is running on: ${baseUrl}/api`);
+  console.log(`Swagger UI is available on: ${baseUrl}/api/docs`);
+  console.log(`Swagger JSON is available on: ${baseUrl}/api/docs-json`);
 }
 
 void bootstrap();
